@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Прототип MVP: самозанятые в карточке клиента</title>
+<meta name="claude:search" content="Кликабельный прототип экрана менеджера банка для учебного кейса про самозанятых. Менеджер вводит ИНН клиента, переключает режим «Сейчас» и «С модулем» и видит метку самозанятого и подсказки. Данные вымышленные.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f2f0;--surface:#fff;--ink:#1b1b1b;--mute:#6b6b6b;--line:#dcdcd8;--red:#e1261c;--red-soft:#fde8e6;--ok:#1f7a4d;--ok-soft:#e3f3ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--surface:#212121;--ink:#f1f1ef;--mute:#9b9b97;--line:#383836;--red:#ff4a3f;--red-soft:#3a1b19;--ok:#58c68c;--ok-soft:#173326}}
+:root[data-theme="dark"]{--bg:#161616;--surface:#212121;--ink:#f1f1ef;--mute:#9b9b97;--line:#383836;--red:#ff4a3f;--red-soft:#3a1b19;--ok:#58c68c;--ok-soft:#173326}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Manrope,system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;font-weight:800;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--ink);font:600 14px Manrope,system-ui,sans-serif;padding:9px 16px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{font-weight:600;display:block;margin-bottom:6px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:600 16px Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.go{border:0;background:var(--ink);color:var(--bg);border-radius:8px;padding:0 16px;font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}
+.err{color:var(--red);min-height:22px;margin:6px 0 0;font-size:14px}
+.demo{margin-top:12px;font-size:13px;color:var(--mute)}
+.demo button{display:block;width:100%;text-align:left;border:1px dashed var(--line);background:none;color:var(--ink);border-radius:8px;padding:8px 10px;margin-top:6px;cursor:pointer;font:400 13px Manrope,system-ui,sans-serif}
+.demo b{font-weight:800}
+.name{font-size:20px;font-weight:800;margin:0}
+.meta{color:var(--mute);margin:2px 0 12px}
+.tag{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.no{background:var(--red-soft);color:var(--red)}
+.tag.nil{border:1px dashed var(--line);color:var(--mute);font-weight:600}
+dl{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin:14px 0 0}
+dt{color:var(--mute)}dd{margin:0}
+.block{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.block h2{font-size:16px;font-weight:800;margin:0 0 10px}
+.q button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;margin:0 8px 8px 0;font:600 13px Manrope,system-ui,sans-serif;cursor:pointer;text-align:left}
+.q button[aria-pressed="true"]{border-color:var(--red);background:var(--red-soft)}
+.ans{background:var(--bg);border-left:4px solid var(--red);border-radius:6px;padding:10px 14px;margin:4px 0 12px}
+.offer{display:flex;gap:10px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.offer small{color:var(--mute);display:block}
+.offer button{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:8px;padding:7px 12px;font:600 13px Manrope,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.offer button.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.lock{border:1px dashed var(--line);border-radius:8px;padding:12px;color:var(--mute);font-size:14px}
+.empty{color:var(--mute);padding:28px 8px;text-align:center}
+.note{margin-top:18px;color:var(--mute);font-size:13px;max-width:80ch}
+.stat{display:inline-block;margin-top:14px;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Карточка клиента в Системе: прототип MVP</h1>
+<p class="sub">Ввод ИНН, проверка статуса самозанятого и подсказки менеджеру. Переключатель показывает, как экран выглядит сейчас и с модулем.</p>
+
+<div class="bar">
+  <div class="seg" role="group" aria-label="Режим экрана">
+    <button id="m-before" aria-pressed="false">Сейчас</button>
+    <button id="m-after" aria-pressed="true">С модулем</button>
+  </div>
+  <span class="stat" id="stat">Обращений самозанятых за сессию: 0, закрыто с первого раза: 0</span>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <label for="inn">ИНН клиента (физлицо)</label>
+    <div class="row"><input id="inn" inputmode="numeric" maxlength="12" placeholder="12 цифр" autocomplete="off"><button class="go" id="find">Найти</button></div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="demo">Вымышленные клиенты для демонстрации:
+      <button data-inn="771234567890"><b>771234567890</b> Ирина Соколова</button>
+      <button data-inn="502198765432"><b>502198765432</b> Андрей Морозов</button>
+      <button data-inn="770000000001"><b>770000000001</b> нет в базе банка</button>
+    </div>
+  </div>
+
+  <div class="panel" id="card"><div class="empty">Введите ИНН или выберите вымышленного клиента слева.</div></div>
+</div>
+
+<p class="note">Все данные вымышленные. Статус НПД в прототипе берётся из заготовленного списка, в реальном решении он проверяется через сервис ФНС. Лимит дохода, налоговый бонус и чеки показываются после согласия клиента на доступ к «Мой налог», это следующий этап после MVP.</p>
+</div>
+
+<script>
+var CLIENTS={
+ "771234567890":{name:"Ирина Соколова",type:"Физлицо",since:"клиент с 2021 года",products:"Дебетовая карта, накопительный счёт",npd:true,npdFrom:"март 2024"},
+ "502198765432":{name:"Андрей Морозов",type:"Физлицо",since:"клиент с 2018 года",products:"Зарплатная карта, ипотека",npd:false}
+};
+var QA=[
+ {q:"Какой лимит дохода?",a:"Для самозанятых действует лимит 2,4 млн ₽ дохода за календарный год. Точный остаток можно показать после согласия клиента на доступ к «Мой налог» (следующий этап)."},
+ {q:"Как проверить чек?",a:"Чек формируется в приложении «Мой налог». Менеджер подсказывает клиенту, где его найти. Проверка статуса чека прямо в Системе появится вместе с интеграцией."},
+ {q:"Как платить налог?",a:"Налог можно платить вручную в «Мой налог» или подключить автоплатёж. Предложите клиенту подключение, если он ещё не пользуется."}
+];
+var mode="after",cur=null,opened=0,solved=0,seen={};
+
+function $(id){return document.getElementById(id)}
+function setMode(m){mode=m;$("m-before").setAttribute("aria-pressed",m==="before");$("m-after").setAttribute("aria-pressed",m==="after");render()}
+function find(){
+  var v=$("inn").value.replace(/\D/g,"");
+  $("err").textContent="";
+  if(v.length!==12){$("err").textContent="ИНН физлица состоит из 12 цифр. Проверьте, сколько цифр введено.";return}
+  cur=v;render();
+}
+function render(){
+  var c=$("card");
+  if(!cur){return}
+  var d=CLIENTS[cur];
+  if(!d){c.innerHTML='<div class="empty">Клиент с ИНН '+cur+' не найден в базе банка.<br>Проверьте номер или предложите оформить обслуживание.</div>';return}
+  var h='<p class="name">'+d.name+'</p><p class="meta">'+d.type+', '+d.since+'</p>';
+  if(mode==="after"){
+    h+= d.npd ? '<span class="tag ok">Самозанятый с '+d.npdFrom+'</span>' : '<span class="tag no">Не самозанятый</span>';
+  }else{
+    h+='<span class="tag nil">Статус налогообложения не отображается</span>';
+  }
+  h+='<dl><dt>Тип в Системе</dt><dd>'+d.type+'</dd><dt>Продукты</dt><dd>'+d.products+'</dd></dl>';
+  if(mode==="before"){
+    h+='<div class="block"><div class="lock">Менеджер видит клиента как обычное физлицо. Вопросы про лимит, налог и чеки остаются без ответа, предложить специализированные услуги нечем.</div></div>';
+  }else if(d.npd){
+    h+='<div class="block q"><h2>Частые вопросы клиента</h2>';
+    QA.forEach(function(x,i){h+='<button data-i="'+i+'" aria-pressed="false">'+x.q+'</button>'});
+    h+='<div id="ans"></div></div>';
+    h+='<div class="block"><h2>Что можно предложить</h2>'
+     +'<div class="offer"><div>Автоплатёж налога<small>Не нужно помнить о сроках платежа</small></div><button data-o="1">Предложил</button></div>'
+     +'<div class="offer"><div>Накопительный счёт<small>Резерв под налог и непостоянный доход</small></div><button data-o="2">Предложил</button></div></div>';
+    h+='<div class="block"><h2>Данные из «Мой налог»</h2><div class="lock">Остаток лимита, налоговый бонус и чеки. Доступно после согласия клиента, следующий этап после MVP.</div></div>';
+    if(!seen[cur]){seen[cur]=1;opened++;upd()}
+  }else{
+    h+='<div class="block"><div class="lock">Клиент не самозанятый, обслуживание идёт по обычному сценарию для физлиц.</div></div>';
+  }
+  c.innerHTML=h;
+}
+function upd(){$("stat").textContent="Обращений самозанятых за сессию: "+opened+", закрыто с первого раза: "+solved}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset.inn){$("inn").value=t.dataset.inn;find();return}
+  if(t.dataset.i!==undefined){
+    var all=document.querySelectorAll(".q button");
+    all.forEach(function(b){b.setAttribute("aria-pressed","false")});
+    t.setAttribute("aria-pressed","true");
+    $("ans").innerHTML='<div class="ans">'+QA[+t.dataset.i].a+'</div>';
+    if(!seen[cur+"s"]){seen[cur+"s"]=1;solved++;upd()}
+    return}
+  if(t.dataset.o){t.classList.add("done");t.textContent="Предложено";return}
+});
+$("find").addEventListener("click",find);
+$("inn").addEventListener("keydown",function(e){if(e.key==="Enter")find()});
+$("m-before").addEventListener("click",function(){setMode("before")});
+$("m-after").addEventListener("click",function(){setMode("after")});
+</script>
+</body>
+</html>
